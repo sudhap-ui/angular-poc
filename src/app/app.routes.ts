@@ -46,12 +46,6 @@ export const APP_ROUTES: Routes = [
     data: { title: 'Orders' }
   },
   {
-    path: 'profile',
-    loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent),
-    canActivate: [AuthGuard],
-    data: { title: 'Profile' }
-  },
-  {
     path: '404',
     loadComponent: () => import('./shared/components/not-found/not-found.component').then(m => m.NotFoundComponent)
   },

@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Cart, CartItem } from '@app/models';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {

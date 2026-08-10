@@ -9,7 +9,7 @@ import { MOCK_RESTAURANTS } from '@app/services/mock-data.service';
 export class RestaurantService {
   constructor(private http: HttpClient) {}
 
-  getRestaurants(filters?: RestaurantFilters): Observable<Restaurant[]> {
+  getRestaurants(_filters?: RestaurantFilters): Observable<Restaurant[]> {
     if (environment.enableMockData) {
       return of(MOCK_RESTAURANTS);
     }

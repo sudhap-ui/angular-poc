@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { OrderService } from '@core/services/order.service';
-import { Order, OrderStatus } from '@app/models';
+import { Order } from '@app/models';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 
@@ -46,12 +46,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
         <div *ngIf="!isLoading && currentTab === 'current'" class="orders-section">
           <div *ngIf="currentOrders.length === 0" class="empty-section">
             <app-empty-state
-              [config]="{
-                title: 'No active orders',
-                message: 'You don\'t have any active orders at the moment',
-                icon: '📦',
-                actionLabel: 'Start Ordering'
-              }"
+              [config]="emptyStateCurrent"
               (action)="startOrdering()"
             ></app-empty-state>
           </div>
@@ -109,12 +104,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
         <div *ngIf="!isLoading && currentTab === 'history'" class="orders-section">
           <div *ngIf="orderHistory.length === 0" class="empty-section">
             <app-empty-state
-              [config]="{
-                title: 'No order history',
-                message: 'You haven\'t placed any orders yet',
-                icon: '📋',
-                actionLabel: 'Start Ordering'
-              }"
+              [config]="emptyStateHistory"
               (action)="startOrdering()"
             ></app-empty-state>
           </div>
@@ -548,9 +538,22 @@ export class OrdersComponent implements OnInit {
   isLoading = false;
   currentTab: 'current' | 'history' = 'current';
 
+  emptyStateCurrent = {
+    title: 'No active orders',
+    message: "You don't have any active orders at the moment",
+    icon: '📦',
+    actionLabel: 'Start Ordering'
+  };
+
+  emptyStateHistory = {
+    title: 'No order history',
+    message: "You haven't placed any orders yet",
+    icon: '📋',
+    actionLabel: 'Start Ordering'
+  };
+
   constructor(
-    private orderService: OrderService,
-    private route: ActivatedRoute
+    private orderService: OrderService
   ) {}
 
   ngOnInit(): void {
@@ -559,14 +562,14 @@ export class OrdersComponent implements OnInit {
 
   private loadOrders(): void {
     this.isLoading = true;
-    this.orderService.getUserOrders('user1').subscribe({
-      next: (orders) => {
+    this.orderService.getOrders().subscribe({
+      next: (orders: Order[]) => {
         this.orders = orders;
         this.separateOrders();
         this.isLoading = false;
       },
-      error: (error) => {
-        console.error('Error loading orders:', error);
+      error: (_error: any) => {
+        console.error('Error loading orders:', _error);
         this.isLoading = false;
       }
     });

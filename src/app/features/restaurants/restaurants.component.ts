@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+// RouterLink removed — not used directly in this template
 import { RestaurantService } from '@core/services/restaurant.service';
-import { Restaurant, RestaurantFilters } from '@app/models';
+import { Restaurant } from '@app/models';
 import { RestaurantCardComponent } from '@shared/components/restaurant-card/restaurant-card.component';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -14,7 +14,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink,
+    
     RestaurantCardComponent,
     LoaderComponent,
     EmptyStateComponent
@@ -530,8 +530,7 @@ export class RestaurantsComponent implements OnInit {
 
   constructor(
     private restaurantService: RestaurantService,
-    private formBuilder: FormBuilder,
-    private route: ActivatedRoute
+    private formBuilder: FormBuilder
   ) {
     this.initializeForm();
   }
@@ -591,8 +590,8 @@ export class RestaurantsComponent implements OnInit {
 
       // Cuisine filter
       if (cuisines && cuisines.length > 0) {
-        const hasMatchingCuisine = cuisines.some(c =>
-          restaurant.cuisineTypes.some(rc => rc.toLowerCase() === c.toLowerCase())
+        const hasMatchingCuisine = cuisines.some((c: string) =>
+          restaurant.cuisineTypes.some((rc: string) => rc.toLowerCase() === c.toLowerCase())
         );
         if (!hasMatchingCuisine) return false;
       }

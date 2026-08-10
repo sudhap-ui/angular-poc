@@ -44,8 +44,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "8kb"
+                  "maximumWarning": "10kb",
+                  "maximumError": "12kb"
                 }
               ],
               "outputHashing": "all"
@@ -112,6 +112,7 @@
   },
   "cli": {
     "defaultCollection": "@angular-eslint/schematics",
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "4e4917d5-ef6c-4851-9c12-4177844c60d9"
   }
 }

@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { CartService } from '@core/services/cart.service';
 import { OrderService } from '@core/services/order.service';
 import { ToastService } from '@core/services/toast.service';
-import { Cart, Address, PaymentMethod, Order } from '@app/models';
+import { Cart, Address, Order, PaymentCard } from '@app/models';
 import { LoaderComponent } from '@shared/components/loader/loader.component';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, LoaderComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, LoaderComponent],
   template: `
     <div class="checkout-container">
       <!-- Header -->
@@ -144,10 +144,10 @@ import { LoaderComponent } from '@shared/components/loader/loader.component';
                       [class.selected]="selectedPaymentMethodId === card.id"
                       class="payment-method-btn"
                     >
-                      <span class="payment-icon">{{ getPaymentIcon(card.type) }}</span>
+                                      <span class="payment-icon">{{ getPaymentIcon(card.type) }}</span>
                       <span class="payment-details">
-                        <strong>{{ card.cardholderName }}</strong>
-                        <span class="card-number">{{ card.lastFourDigits }}</span>
+                        <strong>{{ card.cardHolder }}</strong>
+                        <span class="card-number">{{ card.cardNumber.slice(-4) }}</span>
                       </span>
                       <span class="checkmark" *ngIf="selectedPaymentMethodId === card.id">✓</span>
                     </button>
@@ -236,8 +236,8 @@ import { LoaderComponent } from '@shared/components/loader/loader.component';
                 <div class="review-item">
                   <h3>💳 Payment Method</h3>
                   <p *ngIf="selectedPaymentMethod">
-                    {{ selectedPaymentMethod.cardholderName }}<br />
-                    Card ending in {{ selectedPaymentMethod.lastFourDigits }}
+                    {{ selectedPaymentMethod.cardHolder }}<br />
+                    Card ending in {{ selectedPaymentMethod.cardNumber.slice(-4) }}
                   </p>
                   <p *ngIf="!selectedPaymentMethod && selectedPaymentOption">
                     <strong>{{ getPaymentOptionLabel(selectedPaymentOption) }}</strong>
@@ -999,11 +999,11 @@ export class CheckoutComponent implements OnInit {
   cardForm!: FormGroup;
 
   savedAddresses: Address[] = [];
-  savedPaymentMethods: PaymentMethod[] = [];
+  savedPaymentMethods: PaymentCard[] = [];
 
   selectedAddressId: string | null = null;
   selectedAddress: Address | null = null;
-  selectedPaymentMethod: PaymentMethod | null = null;
+  selectedPaymentMethod: PaymentCard | null = null;
   selectedPaymentMethodId: string | null = null;
   selectedPaymentOption: string | null = null;
 
@@ -1032,7 +1032,7 @@ export class CheckoutComponent implements OnInit {
 
   private initializeForms(): void {
     this.addressForm = this.formBuilder.group({
-      type: ['Home', Validators.required],
+      type: ['home', Validators.required],
       country: ['India', Validators.required],
       state: ['', Validators.required],
       city: ['', Validators.required],
@@ -1058,7 +1058,7 @@ export class CheckoutComponent implements OnInit {
       {
         id: 'addr1',
         userId: 'user1',
-        type: 'Home',
+        type: 'home',
         street: '123 Main Street',
         apartment: 'Apt 456',
         city: 'San Francisco',
@@ -1073,7 +1073,7 @@ export class CheckoutComponent implements OnInit {
       {
         id: 'addr2',
         userId: 'user1',
-        type: 'Work',
+        type: 'work',
         street: '456 Business Ave',
         apartment: 'Suite 789',
         city: 'San Francisco',
@@ -1095,9 +1095,10 @@ export class CheckoutComponent implements OnInit {
         id: 'card1',
         userId: 'user1',
         type: 'credit',
-        cardholderName: 'John Doe',
-        lastFourDigits: '4242',
+        cardNumber: '4242424242424242',
+        cardHolder: 'John Doe',
         expiryDate: '12/25',
+        cvv: '123',
         isDefault: true,
         createdAt: new Date(),
         updatedAt: new Date()
@@ -1106,9 +1107,10 @@ export class CheckoutComponent implements OnInit {
         id: 'card2',
         userId: 'user1',
         type: 'debit',
-        cardholderName: 'John Doe',
-        lastFourDigits: '5555',
+        cardNumber: '5555555555555555',
+        cardHolder: 'John Doe',
         expiryDate: '06/26',
+        cvv: '456',
         isDefault: false,
         createdAt: new Date(),
         updatedAt: new Date()
@@ -1121,7 +1123,7 @@ export class CheckoutComponent implements OnInit {
     this.selectedAddress = address;
   }
 
-  selectPaymentMethod(method: PaymentMethod): void {
+  selectPaymentMethod(method: PaymentCard): void {
     this.selectedPaymentMethodId = method.id;
     this.selectedPaymentMethod = method;
     this.selectedPaymentOption = null;
@@ -1192,6 +1194,7 @@ export class CheckoutComponent implements OnInit {
       deliveryCharge: this.cart.deliveryCharge,
       total: this.cart.total,
       status: 'pending',
+      estimatedDeliveryTime: 30,
       specialInstructions: this.specialInstructions,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -1199,14 +1202,14 @@ export class CheckoutComponent implements OnInit {
 
     // Simulate API call
     setTimeout(() => {
-      this.orderService.placeOrder(order).subscribe({
-        next: (result) => {
+      this.orderService.createOrder(order).subscribe({
+        next: (result: Order) => {
           this.isProcessing = false;
           this.toastService.showSuccess('Order placed successfully! 🎉');
           this.cartService.clearCart();
           this.router.navigate(['/orders', result.id]);
         },
-        error: (error) => {
+        error: (_err: any) => {
           this.isProcessing = false;
           this.toastService.showError('Failed to place order. Please try again.');
         }

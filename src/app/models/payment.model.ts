@@ -1,14 +1,16 @@
-export type PaymentMethod = 'credit_card' | 'debit_card' | 'upi' | 'wallet' | 'cash';
+export type PaymentMethod = 'credit' | 'debit' | 'upi' | 'wallet' | 'cod';
 
 export interface PaymentCard {
   id: string;
   userId: string;
+  type: PaymentMethod;
   cardNumber: string;
   cardHolder: string;
   expiryDate: string;
-  cvv: string;
+  cvv?: string;
   isDefault: boolean;
   createdAt: Date;
+  updatedAt?: Date;
 }
 
 export interface PaymentInfo {

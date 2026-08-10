@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '@core/services/cart.service';
 import { ToastService } from '@core/services/toast.service';
-import { Cart, CartItem } from '@app/models';
+import { Cart } from '@app/models';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 
 @Component({

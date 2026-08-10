@@ -84,10 +84,10 @@ import { ToastService } from '@core/services/toast.service';
               <p [class.met]="registerForm.get('password')?.value?.length >= 8">
                 ✓ At least 8 characters
               </p>
-              <p [class.met]="/[A-Z]/.test(registerForm.get('password')?.value || '')">
+              <p [class.met]="hasPasswordUppercase()">
                 ✓ One uppercase letter
               </p>
-              <p [class.met]="/[0-9]/.test(registerForm.get('password')?.value || '')">
+              <p [class.met]="hasPasswordNumber()">
                 ✓ One number
               </p>
             </div>
@@ -395,5 +395,15 @@ export class RegisterComponent implements OnInit {
     const password = group.get('password')?.value;
     const confirmPassword = group.get('confirmPassword')?.value;
     return password === confirmPassword ? null : { passwordMismatch: true };
+  }
+
+  hasPasswordUppercase(): boolean {
+    const password = this.registerForm.get('password')?.value || '';
+    return /[A-Z]/.test(password);
+  }
+
+  hasPasswordNumber(): boolean {
+    const password = this.registerForm.get('password')?.value || '';
+    return /[0-9]/.test(password);
   }
 }

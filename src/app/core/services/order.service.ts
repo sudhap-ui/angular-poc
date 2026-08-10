@@ -15,7 +15,7 @@ export class OrderService {
     return this.http.post<Order>(`${environment.apiUrl}/orders`, order);
   }
 
-  getOrders(filter?: OrderFilter): Observable<Order[]> {
+  getOrders(_filter?: OrderFilter): Observable<Order[]> {
     if (environment.enableMockData) {
       return of([]);
     }
